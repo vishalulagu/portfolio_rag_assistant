@@ -14,6 +14,8 @@ A personal RAG-powered AI assistant built with **LangChain**, **LangGraph**, and
 ```text
 personal_rag/
 ├── data/                   # Personal .txt files (gitignored)
+│   ├── inbox               # Files stored for load (gitignored)
+│   └── Processed           # Loaded files will automatically move here (gitignored)
 ├── chroma_db/              # Local ChromaDB vector store (gitignored)
 ├── public/
 │   └── favicon.ico         # Static assets
