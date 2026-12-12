@@ -1,6 +1,6 @@
-# Mr.HIT — Personal RAG Assistant
+# Mr.HIT — Portfolio Assistant
 
-A personal RAG-powered AI assistant built with **LangChain**, **LangGraph**, and **ChromaDB** to answer questions from your personal documents (portfolio, skills, projects, education, and experience).
+A Portfolio AI assistant powered by RAG, built with **LangChain**, **LangGraph**, and **ChromaDB** to answer questions from your portfolio documents (skills, projects, education, and experience).
 
 ## Features
 

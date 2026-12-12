@@ -1,11 +1,12 @@
 [project]
-name = "personal-rag"
+name = "portfolio-rag"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "chromadb>=1.5.9",
+    "fastapi>=0.168.0",
     "langchain>=1.6.0",
     "langchain-chroma>=1.2.0",
     "langchain-community>=0.4.2",
