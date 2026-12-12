@@ -1,0 +1,29 @@
+# Secrets & Environment Variables
+.env
+.env.*
+!.env.example
+
+# Personal Data & Vector Database
+data/
+chroma_db/
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+*$py.class
+build/
+dist/
+wheels/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Logs & OS / IDE files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
