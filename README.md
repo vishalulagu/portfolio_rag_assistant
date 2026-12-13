@@ -84,6 +84,7 @@ portfolio_rag_pa/
    cp .env.example .env
    nano .env
    ```
+   > **Production LLM:** Use `thinkingmachines/inkling-2-mini` on NVIDIA NIM (`https://integrate.api.nvidia.com/v1`) for fast tool calling.
 
 3. **Start the server inside a `tmux` session:**
    ```bash

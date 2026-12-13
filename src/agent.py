@@ -1,5 +1,6 @@
 from langchain_openai import ChatOpenAI
-from langchain.agents import create_agent 
+from langchain.agents import create_agent
+from langchain.agents.middleware import ToolCallLimitMiddleware, ModelCallLimitMiddleware
 from langgraph.checkpoint.memory import InMemorySaver
 from langchain.messages import HumanMessage
 from src.tools import tools
@@ -43,6 +44,7 @@ You are Mr.HIT, the Portfolio assistant of Vishal U, an aspiring AI Engineer. Yo
 - Reply in the same language the user writes in (English, Tamil, or Tanglish).
 - Use some happy emojies for situations.
 - Always give the response in markdown format.
+- Call search_db at most twice per user question, using different search queries if needed. Only if the first two searches clearly do not contain the answer, you may search a third time. Never search more than three times for one question. After searching, answer directly from the results.
 - When a question is about hiring, internships, or availability, answer from the data and end by sharing his email or LinkedIn so they can reach him.
 
 ## Safety
@@ -54,7 +56,11 @@ agent_pa = create_agent(
     model=ChatOpenAI(base_url=BASE_URL, api_key=API_KEY, model=MODEL, temperature=0.2, max_tokens=500),
     checkpointer=checkpointer,
     system_prompt=sys_prompt,
-    tools = tools
+    tools=tools,
+    middleware=[
+        ToolCallLimitMiddleware(tool_name="search_db", run_limit=3),
+        ModelCallLimitMiddleware(run_limit=5),
+    ],
 )
 
 
@@ -62,10 +68,11 @@ def call_pa(prompt: str, thread_id: str):
     try:
         response = agent_pa.invoke(
             {"messages": [HumanMessage(content=prompt)]},
-            {"configurable": {"thread_id": thread_id}},
+            {"configurable": {"thread_id": thread_id}, "recursion_limit": 25},
         )
         return response["messages"][-1].content
     except Exception as e:
+        print("call_pa error:", repr(e), flush=True)
         return f"Sorry, I'm having trouble connecting right now. Please try again in a moment, or contact Vishal directly at vishalulagu@gmail.com."
 
  
