@@ -13,6 +13,7 @@ def get_embeddings():
     if _embeddings is None:
         _embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
     return _embeddings
+ 
 
 def get_vectorstore(force_reindex: bool = False) -> Chroma:
     """
@@ -27,7 +28,7 @@ def get_vectorstore(force_reindex: bool = False) -> Chroma:
     chroma_path = str(CHROMA_DIR)
 
     if len(list(INBOX_DATA_DIR.glob("*.txt"))) > 0:
-        print("[VectorStore] Indexing documents into ChromaDB...")      
+        # print("[VectorStore] Indexing documents into ChromaDB...")      
         docs = split_doc()
         _vectorstore = Chroma.from_documents(
             documents = docs,
@@ -35,10 +36,10 @@ def get_vectorstore(force_reindex: bool = False) -> Chroma:
             embedding= embeddings,
             collection_name = "users-rag-data"
         )
-        print(f"[VectorStore] Successfully indexed {len(docs)} document chunks.")
+        # print(f"[VectorStore] Successfully indexed {len(docs)} document chunks.")
 
     if os.path.exists(chroma_path) and os.listdir(chroma_path) and not force_reindex:
-        print("[VectorStore] Loading existing ChromaDB collection...")
+        # print("[VectorStore] Loading existing ChromaDB collection...")
         _vectorstore = Chroma(
             persist_directory = chroma_path,
             embedding_function = embeddings,

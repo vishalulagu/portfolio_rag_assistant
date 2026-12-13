@@ -1,7 +1,9 @@
 import uuid
 from src.agent import call_pa
+from src.vectorstore import get_vectorstore
 
 thread_id = str(uuid.uuid4())
+get_vectorstore()
 print("""<----- Mr.HIT is Ready! ----->""")
 
 def main():

@@ -1,5 +1,6 @@
 
 python-dotenv
+
 langchain
 langgraph
 langchain-openai
@@ -10,5 +11,9 @@ langchain-core
 chromadb
 sentence-transformers 
 langchain-text-splitters
+
 streamlit
+
 fastapi
+uvicorn 
+slowapi

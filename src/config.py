@@ -16,8 +16,8 @@ CHUNK_OVERLAP = 50
 
 # Paths Config
 ROOT_DIR = Path(__file__).resolve().parent.parent
-INBOX_DATA_DIR = ROOT_DIR / "data\\inbox" 
-PROCESSED_DATA_DIR = ROOT_DIR / "data\\processed"
+INBOX_DATA_DIR = ROOT_DIR / "data\inbox" 
+PROCESSED_DATA_DIR = ROOT_DIR / "data\processed"
 CHROMA_DIR = ROOT_DIR / "chroma_db"
 
 # Ensure data and chroma directories exist

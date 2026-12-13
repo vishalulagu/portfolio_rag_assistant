@@ -5,6 +5,7 @@ from src.agent import call_pa
 
 st.set_page_config(page_title="Mr.HIT Portfolio Assistant", page_icon=r"C:\Users\VISHAL\Desktop\personal_rag\public\favicon.ico")
 
+
 # -------- Session State Manage ----------
 if "messages" not in st.session_state:
     st.session_state.messages = []
