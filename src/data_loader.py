@@ -1,44 +1,39 @@
-import shutil
-from pathlib import Path 
 from typing import List
-from langchain_community.document_loaders import TextLoader, DirectoryLoader
-from langchain_core.documents import Document 
-from langchain_text_splitters import RecursiveCharacterTextSplitter as RCTS
-from src.config import INBOX_DATA_DIR,PROCESSED_DATA_DIR, CHUNK_OVERLAP, CHUNK_SIZE 
+from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from src.config import CHUNK_OVERLAP, CHUNK_SIZE, DATA_DIR
 
 
 def load_data() -> List[Document]:
-    """
-    Loads all text files from the data directory.
-    """
-    documents: List[Document] =[]
+    """Load all .txt files directly from DATA_DIR."""
+    txt_files = sorted(DATA_DIR.glob("*.txt"))
+    if not txt_files:
+        raise FileNotFoundError(
+            f"No .txt data files found in {DATA_DIR}. Cannot build vector index."
+        )
 
-    txt_files = list(INBOX_DATA_DIR.glob("*.txt"))
-    
+    documents: List[Document] = []
     for file_path in txt_files:
-        try:
-            loader = TextLoader(str(file_path), encoding="utf-8")
-            loaded_docs = loader.load()
-            for doc in loaded_docs:
-                doc.metadata["source_file"] = file_path.name
-            documents.extend(loaded_docs)
-            shutil.move(str(file_path), PROCESSED_DATA_DIR)
-            print(f"[{len(txt_files)} Documents Successfully Loaded]\n")
-        except Exception as e:
-            print(f"[Warning] Failed to load {file_path.name}: {e}")
+        content = file_path.read_text(encoding="utf-8").strip()
+        if content:
+            documents.append(
+                Document(page_content=content, metadata={"source_file": file_path.name})
+            )
 
-    return documents 
+    if not documents:
+        raise ValueError(
+            f"All .txt files in {DATA_DIR} are empty. Cannot build vector index."
+        )
+
+    return documents
 
 
 def split_doc() -> List[Document]:
-    """
-    Loads documents and splits them into chunks using RecursiveCharacterTextSplitter.
-    """
+    """Load documents and split them into chunks using RecursiveCharacterTextSplitter."""
     raw_docs = load_data()
-    text_splitter = RCTS(
-        chunk_size = CHUNK_SIZE,
-        chunk_overlap = CHUNK_OVERLAP,
-        separators = ["\n\n", "\n", " ", ""]
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=CHUNK_SIZE,
+        chunk_overlap=CHUNK_OVERLAP,
+        separators=["\n\n", "\n", " ", ""],
     )
-    splitted_docs = text_splitter.split_documents(raw_docs)
-    return splitted_docs
+    return text_splitter.split_documents(raw_docs)

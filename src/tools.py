@@ -14,7 +14,7 @@ def search_db(query: str) -> str:
     Args: 
         query: The specific question or keyword to get the details about Vishal.
     """
-    retriever = get_retriever(k=10)
+    retriever = get_retriever(k=4)
     retrieved_results = retriever.invoke(query)
     
     if not retrieved_results:

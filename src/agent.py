@@ -3,12 +3,9 @@ from langchain.agents import create_agent
 from langgraph.checkpoint.memory import InMemorySaver
 from langchain.messages import HumanMessage
 from src.tools import tools
-from src.vectorstore import get_vectorstore
 from src.config import (
     BASE_URL, API_KEY, MODEL
 )
-
-get_vectorstore()
 
 checkpointer = InMemorySaver()
 sys_prompt = """
@@ -54,7 +51,7 @@ You are Mr.HIT, the Portfolio assistant of Vishal U, an aspiring AI Engineer. Yo
 """
 
 agent_pa = create_agent(
-    model=ChatOpenAI(base_url=BASE_URL, api_key=API_KEY, model=MODEL, temperature=0.2, max_tokens=3000),
+    model=ChatOpenAI(base_url=BASE_URL, api_key=API_KEY, model=MODEL, temperature=0.2, max_tokens=500),
     checkpointer=checkpointer,
     system_prompt=sys_prompt,
     tools = tools
