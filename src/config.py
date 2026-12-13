@@ -23,8 +23,8 @@ ALLOWED_ORIGINS = (
 )
 
 # Chunking Config
-CHUNK_SIZE = 500
-CHUNK_OVERLAP = 50
+CHUNK_SIZE = 800
+CHUNK_OVERLAP = 100
 
 # Paths Config
 ROOT_DIR = Path(__file__).resolve().parent.parent
