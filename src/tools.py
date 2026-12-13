@@ -1,6 +1,7 @@
 import datetime
-from langchain.tools import tool 
-from src.vectorstore import get_retriever
+from chromadb.errors import NotFoundError
+from langchain.tools import tool
+from src.vectorstore import get_retriever, get_vectorstore
 @tool
 def get_current_time():
     """Get the current date and time in '%Y-%m-%d; %H:%M:%S' format."""
@@ -14,8 +15,13 @@ def search_db(query: str) -> str:
     Args: 
         query: The specific question or keyword to get the details about Vishal.
     """
-    retriever = get_retriever(k=4)
-    retrieved_results = retriever.invoke(query)
+    try:
+        retrieved_results = get_retriever(k=4).invoke(query)
+    except Exception as exc:
+        if not isinstance(exc, NotFoundError) and "does not exist" not in str(exc).lower():
+            raise
+        get_vectorstore(force_reindex=True)
+        retrieved_results = get_retriever(k=4).invoke(query)
     
     if not retrieved_results:
         return "No specific data or detail found for this query."

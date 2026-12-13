@@ -25,7 +25,7 @@ limiter = Limiter(key_func=get_client_ip)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    get_vectorstore(force_reindex=True)
+    get_vectorstore()
     yield
 
 
