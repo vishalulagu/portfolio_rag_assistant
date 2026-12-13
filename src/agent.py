@@ -1,3 +1,4 @@
+import asyncio
 from langchain_openai import ChatOpenAI
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware, ModelCallLimitMiddleware
@@ -65,15 +66,66 @@ agent_pa = create_agent(
 )
 
 
+FALLBACK_ERROR_MSG = (
+    "Sorry, I'm having trouble connecting right now. "
+    "Please try again in a moment, or contact Vishal directly at vishalulagu@gmail.com."
+)
+
+
+def _invoke_config(thread_id: str) -> dict:
+    return {"configurable": {"thread_id": thread_id}, "recursion_limit": 25}
+
+
+def _extract_chunk_text(chunk) -> str:
+    if getattr(chunk, "tool_call_chunks", None):
+        return ""
+    content = getattr(chunk, "content", None)
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for part in content:
+            if isinstance(part, str):
+                parts.append(part)
+            elif isinstance(part, dict) and part.get("type", "text") == "text":
+                text = part.get("text", "")
+                if isinstance(text, str):
+                    parts.append(text)
+        return "".join(parts)
+    return ""
+
+
 def call_pa(prompt: str, thread_id: str):
     try:
         response = agent_pa.invoke(
             {"messages": [HumanMessage(content=prompt)]},
-            {"configurable": {"thread_id": thread_id}, "recursion_limit": 25},
+            _invoke_config(thread_id),
         )
         return response["messages"][-1].content
     except Exception as e:
         print("call_pa error:", repr(e), flush=True)
-        return f"Sorry, I'm having trouble connecting right now. Please try again in a moment, or contact Vishal directly at vishalulagu@gmail.com."
+        return FALLBACK_ERROR_MSG
+
+
+async def stream_pa(prompt: str, thread_id: str):
+    """Stream final-answer text tokens as SSE event dicts."""
+    try:
+        async for event in agent_pa.astream_events(
+            {"messages": [HumanMessage(content=prompt)]},
+            _invoke_config(thread_id),
+            version="v2",
+        ):
+            if event.get("event") == "on_chat_model_stream":
+                chunk = event.get("data", {}).get("chunk")
+                if chunk is not None:
+                    text = _extract_chunk_text(chunk)
+                    if text:
+                        yield {"token": text}
+        yield {"done": True}
+    except asyncio.CancelledError:
+        return
+    except Exception as e:
+        print("stream_pa error:", repr(e), flush=True)
+        yield {"error": FALLBACK_ERROR_MSG}
 
  

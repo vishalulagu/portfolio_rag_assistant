@@ -1,14 +1,16 @@
+import asyncio
+import json
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
-from src.agent import call_pa
+from src.agent import call_pa, stream_pa
 from src.config import ALLOWED_ORIGINS, PORT
 from src.vectorstore import get_vectorstore
 
@@ -59,12 +61,39 @@ def health_check():
     return {"health": "200 OK"}
 
 
+SSE_HEADERS = {
+    "Cache-Control": "no-cache",
+    "X-Accel-Buffering": "no",
+    "Connection": "keep-alive",
+}
+
+
 @app.post("/chat")
 @limiter.limit("10/minute")
 @limiter.limit("60/hour")
 def get_response(request: Request, req: ChatRequest):
     response = call_pa(prompt=req.prompt, thread_id=req.thread_id)
     return {"response": response}
+
+
+@app.post("/chat/stream")
+@limiter.limit("10/minute")
+@limiter.limit("60/hour")
+async def chat_stream(request: Request, req: ChatRequest):
+    async def event_generator():
+        try:
+            async for event in stream_pa(prompt=req.prompt, thread_id=req.thread_id):
+                if await request.is_disconnected():
+                    break
+                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+        except asyncio.CancelledError:
+            return
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers=SSE_HEADERS,
+    )
 
 
 if __name__ == "__main__":
