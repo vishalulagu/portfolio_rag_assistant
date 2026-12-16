@@ -4,8 +4,7 @@
 !.env.example
 
 # Personal Data & Vector Database
-data/*
-!data/*.txt
+data/
 chroma_db/
 
 # Python-generated files
@@ -28,3 +27,4 @@ env/
 Thumbs.db
 .vscode/
 .idea/
+test.py

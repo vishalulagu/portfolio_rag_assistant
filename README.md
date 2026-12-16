@@ -1,4 +1,4 @@
-# Mr.HIT — Portfolio Assistant
+# Portfolio RAG Agent (Mr.HIT)
 
 A Portfolio AI assistant powered by RAG, built with **LangChain**, **LangGraph**, **FastAPI**, and **ChromaDB** to answer questions from portfolio documents (skills, projects, education, and experience).
 
@@ -13,7 +13,7 @@ A Portfolio AI assistant powered by RAG, built with **LangChain**, **LangGraph**
 
 ```text
 portfolio_rag_pa/
-├── data/                   # Portfolio .txt files (tracked in git)
+├── data/                   # Portfolio .txt files (gitignored)
 │   ├── vishal-personal.txt
 │   └── vishal-professional.txt
 ├── chroma_db/              # Local ChromaDB vector store (gitignored, rebuilt on start)
@@ -79,8 +79,10 @@ portfolio_rag_pa/
    .venv/bin/pip install -r requirements.txt
    ```
 
-2. **Create `.env` from the template and add your real credentials:**
+2. **Add portfolio data and `.env`:**
+   Place your `.txt` files inside `data/` (gitignored), then create `.env` from the template:
    ```bash
+   mkdir -p data
    cp .env.example .env
    nano .env
    ```
