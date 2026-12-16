@@ -2,6 +2,14 @@
 
 A Portfolio AI assistant powered by RAG, built with **LangChain**, **LangGraph**, **FastAPI**, and **ChromaDB** to answer questions from portfolio documents (skills, projects, education, and experience).
 
+<p align="center">
+  <img src="assets/portfolio-rag-demo.gif" alt="Mr.HIT Portfolio RAG Assistant demo" width="100%">
+</p>
+
+<p align="center">
+  <b>Live demo:</b> <a href="https://vishalportfolio-ashy.vercel.app">vishalportfolio-ashy.vercel.app</a> — click the Mr.HIT avatar in the bottom-right corner and ask anything about Vishal.
+</p>
+
 ## Features
 
 - **Document Q&A (RAG):** Loads all `.txt` files from `data/` at startup, splits them into chunks, embeds them locally using Chroma's built-in ONNX `all-MiniLM-L6-v2` model (no PyTorch required), and rebuilds the ChromaDB index cleanly on every start.
@@ -13,6 +21,8 @@ A Portfolio AI assistant powered by RAG, built with **LangChain**, **LangGraph**
 
 ```text
 portfolio_rag_pa/
+├── assets/
+│   └── portfolio-rag-demo.gif
 ├── data/                   # Portfolio .txt files (gitignored)
 │   ├── vishal-personal.txt
 │   └── vishal-professional.txt
