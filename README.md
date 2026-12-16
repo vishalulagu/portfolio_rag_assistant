@@ -20,7 +20,7 @@ A Portfolio AI assistant powered by RAG, built with **LangChain**, **LangGraph**
 ## Folder Structure
 
 ```text
-portfolio_rag_pa/
+portfolio_rag_assistant/
 ├── assets/
 │   └── portfolio-rag-demo.gif
 ├── data/                   # Portfolio .txt files (gitignored)
