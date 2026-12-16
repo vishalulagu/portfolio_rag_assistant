@@ -6,7 +6,7 @@ A Portfolio AI assistant powered by RAG, built with **LangChain**, **LangGraph**
   <img src="assets/portfolio-rag-demo.gif" alt="Mr.HIT Portfolio RAG Assistant demo" width="100%">
 </p>
 
-<p align="center">
+<p >
   <b>Live demo:</b> <a href="https://vishalportfolio-ashy.vercel.app">vishalportfolio-ashy.vercel.app</a> — click the Mr.HIT avatar in the bottom-right corner and ask anything about Vishal.
 </p>
 
