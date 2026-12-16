@@ -1,4 +1,4 @@
-# Portfolio RAG Agent (Mr.HIT)
+# PORTFOLIO RAG ASSISTANT (Mr.HIT)
 
 A Portfolio AI assistant powered by RAG, built with **LangChain**, **LangGraph**, **FastAPI**, and **ChromaDB** to answer questions from portfolio documents (skills, projects, education, and experience).
 
