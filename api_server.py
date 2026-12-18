@@ -1,6 +1,11 @@
 import asyncio
 import json
+import logging
+import sys
+import time
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -48,12 +53,57 @@ class ChatRequest(BaseModel):
     thread_id: str = Field(..., min_length=1, max_length=100)
 
 
+try:
+    IST = ZoneInfo("Asia/Kolkata")
+except ZoneInfoNotFoundError:
+    IST = timezone(timedelta(hours=5, minutes=30), "IST")
+
+logger = logging.getLogger("mrhit.access")
+logger.setLevel(logging.INFO)
+logger.propagate = False
+if not logger.handlers:
+    _handler = logging.StreamHandler(sys.stdout)
+    _handler.setFormatter(logging.Formatter("%(message)s"))
+    logger.addHandler(_handler)
+
+
+class RequestLoggingMiddleware:
+    """ASGI middleware that logs request timestamp (IST), method, path, status, and duration."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        start = time.monotonic()
+        status_code = 500
+
+        async def send_wrapper(message):
+            nonlocal status_code
+            if message["type"] == "http.response.start":
+                status_code = message["status"]
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_wrapper)
+        finally:
+            duration = time.monotonic() - start
+            ts = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S %Z")
+            method = scope.get("method", "-")
+            path = scope.get("path", "-")
+            logger.info("%s %s %s %s %.2fs", ts, method, path, status_code, duration)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+app.add_middleware(RequestLoggingMiddleware)
 
 
 @app.get("/health")
