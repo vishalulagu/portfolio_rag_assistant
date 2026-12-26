@@ -1,12 +1,18 @@
 import asyncio
-from langchain_openai import ChatOpenAI
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware, ModelCallLimitMiddleware
 from langgraph.checkpoint.memory import InMemorySaver
 from langchain.messages import HumanMessage
+from src.model_router import build_routed_model
 from src.tools import tools
 from src.config import (
-    BASE_URL, API_KEY, MODEL
+    BASE_URL,
+    API_KEY,
+    MODEL,
+    PRIMARY_MAX_INPUT_TOKENS,
+    FALLBACK_BASE_URL,
+    FALLBACK_API_KEY,
+    FALLBACK_MODEL,
 )
 
 checkpointer = InMemorySaver()
@@ -54,14 +60,27 @@ You are Mr.HIT, the Portfolio assistant of Vishal U, an aspiring AI Engineer. Yo
 
 """
 
+primary_llm, model_router = build_routed_model(
+    primary_base_url=BASE_URL,
+    primary_api_key=API_KEY,
+    primary_model=MODEL,
+    fallback_base_url=FALLBACK_BASE_URL,
+    fallback_api_key=FALLBACK_API_KEY,
+    fallback_model=FALLBACK_MODEL,
+    max_primary_input_tokens=PRIMARY_MAX_INPUT_TOKENS,
+    temperature=0.2,
+    max_tokens=500,
+)
+
 agent_pa = create_agent(
-    model=ChatOpenAI(base_url=BASE_URL, api_key=API_KEY, model=MODEL, temperature=0.2, max_tokens=500),
+    model=primary_llm,
     checkpointer=checkpointer,
     system_prompt=sys_prompt,
     tools=tools,
     middleware=[
         ToolCallLimitMiddleware(tool_name="search_db", run_limit=3),
         ModelCallLimitMiddleware(run_limit=5),
+        model_router,
     ],
 )
 

@@ -4,10 +4,36 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Provider & Model Config
-BASE_URL = os.getenv("BASE_URL")
-API_KEY = os.getenv("API_KEY")
-MODEL = os.getenv("MODEL")
+
+def _clean_env(name: str) -> str | None:
+    value = os.getenv(name)
+    if value is None:
+        return None
+    stripped = value.strip()
+    return stripped or None
+
+
+def _int_env(name: str, default: int) -> int:
+    raw = _clean_env(name)
+    if raw is None:
+        return default
+    value = int(raw)
+    if value <= 0:
+        raise ValueError(f"{name} must be a positive integer, got {value}.")
+    return value
+
+
+# Primary Provider & Model Config (e.g. Groq)
+BASE_URL = _clean_env("BASE_URL")
+API_KEY = _clean_env("API_KEY")
+MODEL = _clean_env("MODEL")
+PRIMARY_MAX_INPUT_TOKENS = _int_env("PRIMARY_MAX_INPUT_TOKENS", 7800)
+
+# Optional Fallback Provider & Model Config (e.g. NVIDIA NIM)
+# Set all three for a separate provider, or only FALLBACK_MODEL for the same provider.
+FALLBACK_BASE_URL = _clean_env("FALLBACK_BASE_URL")
+FALLBACK_API_KEY = _clean_env("FALLBACK_API_KEY")
+FALLBACK_MODEL = _clean_env("FALLBACK_MODEL")
 
 # Server & CORS Config
 PORT = int(os.getenv("PORT", "30373"))
